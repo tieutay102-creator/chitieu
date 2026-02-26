@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chi Tiêu Học Sinh</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',sans-serif;background:#F8F8F8;display:flex;justify-content:center;min-height:100vh}
+  #app{width:100%;max-width:440px;min-height:100vh;background:#F8F8F8;position:relative;padding-bottom:72px}
+  .header{background:#fff;padding:18px 20px 14px;border-bottom:1px solid #F0F0F0;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+  .header h1{font-size:16px;font-weight:700;color:#222}
+  .header p{font-size:11px;color:#AAA;margin-top:2px}
+  .btn-outline{border:1.5px solid #EEE;background:#fff;border-radius:10px;padding:6px 12px;font-size:12px;cursor:pointer;color:#555}
+  .card{margin:12px 14px 0;background:#fff;border-radius:16px;padding:16px;box-shadow:0 1px 8px rgba(0,0,0,0.05)}
+  .card-title{font-size:13px;font-weight:700;color:#444;margin-bottom:14px}
+  .total-amt{font-size:28px;font-weight:700;color:#222;margin:4px 0 2px}
+  .total-sub{font-size:12px;color:#AAA}
+  .alert-box{background:#FFF5F5;border:1px solid #FECACA;border-radius:10px;padding:8px 12px;font-size:12px;color:#DC2626;margin:8px 14px 0}
+  .progress-row{margin-bottom:12px}
+  .progress-row .pr-head{display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px}
+  .progress-row .pr-head span:first-child{color:#555}
+  .progress-track{height:5px;border-radius:4px;background:#F0F0F0;overflow:hidden}
+  .progress-fill{height:100%;border-radius:4px;transition:width .4s}
+  .tabs{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:440px;max-width:100%;background:#fff;border-top:1px solid #F0F0F0;display:flex;z-index:100}
+  .tab-btn{flex:1;padding:10px 0;border:none;background:none;font-size:10px;cursor:pointer;color:#BBB;font-weight:400}
+  .tab-btn.active{color:#222;font-weight:700}
+  .tab-btn .tab-icon{font-size:18px;display:block;margin-bottom:2px}
+  .input{width:100%;padding:10px 12px;border:1.5px solid #EFEFEF;border-radius:10px;font-size:14px;outline:none;background:#FAFAFA;margin-bottom:10px;font-family:inherit}
+  .btn-main{width:100%;padding:12px;background:#222;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;margin-top:4px}
+  .btn-gray{width:100%;padding:12px;background:#F5F5F5;color:#333;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px}
+  .btn-red{width:100%;padding:11px;background:#EF4444;color:#fff;border:none;border-radius:12px;font-size:14px;font-weight:600;cursor:pointer;margin-bottom:8px}
+  .hist-item{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #F8F8F8}
+  .badge{border-radius:8px;padding:3px 8px;font-size:11px;font-weight:600;white-space:nowrap}
+  .hist-amt{font-size:13px;font-weight:600;color:#222}
+  .hist-sub{font-size:11px;color:#AAA}
+  .btn-del{border:none;background:#FFF0F0;color:#EF4444;cursor:pointer;font-size:12px;border-radius:8px;padding:4px 8px;font-weight:600}
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,0.3);display:flex;align-items:flex-end;justify-content:center;z-index:200}
+  .modal{background:#fff;width:100%;max-width:440px;border-radius:20px 20px 0 0;padding:24px;max-height:90vh;overflow-y:auto}
+  .modal h2{font-size:16px;font-weight:700;margin-bottom:16px}
+  .overlay-center{position:fixed;inset:0;background:rgba(0,0,0,0.3);display:flex;align-items:center;justify-content:center;z-index:300;padding:20px}
+  .modal-center{background:#fff;border-radius:20px;padding:24px;width:100%;max-width:340px}
+  .modal-center h2{font-size:15px;font-weight:700;margin-bottom:6px}
+  .modal-center p{font-size:13px;color:#666;margin-bottom:16px}
+  .goal-card{background:#FAFAFA;border-radius:14px;padding:14px;margin-bottom:12px;border:1.5px solid #F0F0F0}
+  .goal-card.done{background:#F0FFF4;border-color:#BBF7D0}
+  .goal-head{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:8px}
+  .goal-icon{font-size:24px;margin-right:8px}
+  .goal-name{font-size:14px;font-weight:700;color:#222}
+  .goal-target{font-size:11px;color:#AAA}
+  .goal-foot{display:flex;justify-content:space-between;align-items:center}
+  .btn-del-x{border:none;background:none;color:#DDD;cursor:pointer;font-size:16px}
+  .btn-small{border:none;background:#222;color:#fff;border-radius:10px;padding:6px 14px;font-size:12px;font-weight:600;cursor:pointer}
+  .icon-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .icon-btn{width:38px;height:38px;border:2px solid #EEE;border-radius:10px;background:#FAFAFA;font-size:18px;cursor:pointer}
+  .icon-btn.selected{border-color:#222}
+  .summary-grid{display:flex;gap:10px;margin-top:4px}
+  .summary-item{flex:1;background:#F8F8F8;border-radius:12px;padding:10px 8px;text-align:center}
+  .summary-item .s-icon{font-size:18px}
+  .summary-item .s-label{font-size:10px;color:#AAA;margin:2px 0}
+  .summary-item .s-val{font-size:12px;font-weight:700;color:#222}
+  .msg{text-align:center;font-size:13px;font-weight:600;margin-top:8px;min-height:20px}
+  .msg.ok{color:#16A34A} .msg.err{color:#DC2626}
+  .empty{text-align:center;color:#CCC;padding:30px 0;font-size:13px}
+  .empty .e-icon{font-size:36px;margin-bottom:8px}
+  select.input{appearance:none}
+  label.field-label{font-size:12px;color:#777;display:block;margin-bottom:4px}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="header">
+    <div>
+      <h1 id="header-title">Chi Tiêu Tháng</h1>
+      <p>Quản lý tài chính học sinh</p>
+    </div>
+    <button class="btn-outline" onclick="openBudgetModal()">✏️ Ngân sách</button>
+  </div>
+  <div id="content"></div>
+  <div class="tabs">
+    <button class="tab-btn active" onclick="switchTab('dashboard',this)"><span class="tab-icon">📊</span>Tổng quan</button>
+    <button class="tab-btn" onclick="switchTab('add',this)"><span class="tab-icon">➕</span>Thêm</button>
+    <button class="tab-btn" onclick="switchTab('saving',this)"><span class="tab-icon">🎯</span>Tiết kiệm</button>
+    <button class="tab-btn" onclick="switchTab('history',this)"><span class="tab-icon">📋</span>Lịch sử</button>
+  </div>
+</div>
+
+<!-- Budget Modal -->
+<div class="overlay" id="budget-modal" style="display:none">
+  <div class="modal">
+    <h2>Chỉnh ngân sách tháng</h2>
+    <div id="budget-inputs"></div>
+    <button class="btn-main" onclick="saveBudgets()">Lưu ngân sách</button>
+    <button class="btn-gray" onclick="closeModal('budget-modal')">Hủy</button>
+  </div>
+</div>
+
+<!-- Goal Modal -->
+<div class="overlay" id="goal-modal" style="display:none">
+  <div class="modal">
+    <h2>🎯 Tạo mục tiêu tiết kiệm</h2>
+    <label class="field-label">Tên mục tiêu</label>
+    <input class="input" id="goal-name" placeholder="VD: Mua iPhone, Đi du lịch..."/>
+    <label class="field-label">Số tiền cần tiết kiệm</label>
+    <div style="position:relative">
+    <input class="input" id="goal-target" type="number" placeholder="VD: 5000000" step="1000" min="0" style="padding-right:48px"/>
+    <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#AAA;pointer-events:none">VND</span>
+  </div>
+    <label class="field-label">Chọn icon</label>
+    <div class="icon-grid" id="icon-grid"></div>
+    <button class="btn-main" style="margin-top:16px" onclick="addGoal()">Tạo mục tiêu</button>
+    <button class="btn-gray" onclick="closeModal('goal-modal')">Hủy</button>
+    <div class="msg err" id="goal-msg"></div>
+  </div>
+</div>
+
+<!-- Deposit Modal -->
+<div class="overlay" id="deposit-modal" style="display:none">
+  <div class="modal">
+    <h2 id="deposit-title"></h2>
+    <p id="deposit-sub" style="font-size:12px;color:#AAA;margin-bottom:14px"></p>
+  <div style="position:relative">
+    <input class="input" id="deposit-amt" type="number" placeholder="Số tiền muốn nạp" step="1000" min="0" style="padding-right:48px"/>
+    <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#AAA;pointer-events:none">VND</span>
+  </div>
+    <button class="btn-main" onclick="doDeposit()">💰 Nạp tiền</button>
+    <button class="btn-gray" onclick="closeModal('deposit-modal')">Hủy</button>
+  </div>
+</div>
+
+<!-- Confirm Delete Modal -->
+<div class="overlay-center" id="confirm-modal" style="display:none">
+  <div class="modal-center">
+    <h2>Xác nhận xóa</h2>
+    <p id="confirm-msg"></p>
+    <button class="btn-red" id="confirm-ok">🗑️ Xóa khoản này</button>
+    <button class="btn-gray" style="margin-top:0" onclick="closeModal('confirm-modal')">Hủy</button>
+  </div>
+</div>
+
+<script>
+const CATS = [
+  {id:'food',    label:'🍜 Ăn uống',  color:'#FF6B6B'},
+  {id:'transport',label:'🛵 Đi lại',  color:'#4ECDC4'},
+  {id:'study',   label:'📚 Học tập',  color:'#45B7D1'},
+  {id:'fun',     label:'🎮 Giải trí', color:'#96CEB4'},
+  {id:'other',   label:'📦 Khác',     color:'#DDA0DD'},
+];
+const ICONS = ['🎯','📱','👟','✈️','🎮','📚','🎸','💻','🏍️','💍'];
+const DEF_BUDGETS = {food:800000,transport:300000,study:200000,fun:300000,other:200000};
+const fmt = n => n.toLocaleString('vi-VN')+'đ';
+const getCat = id => CATS.find(c=>c.id===id);
+
+let expenses = [], budgets = {...DEF_BUDGETS}, goals = [];
+let currentTab = 'dashboard';
+let selectedIcon = '🎯';
+let depositGoalId = null;
+let pieChart = null, barChart = null;
+
+// Storage helpers
+const load = async (key, def) => {
+  try {
+    const r = await window.storage.get(key);
+    return r ? JSON.parse(r.value) : def;
+  } catch { return def; }
+};
+const save = async () => {
+  try { await window.storage.set('expenses', JSON.stringify(expenses)); } catch {}
+  try { await window.storage.set('budgets', JSON.stringify(budgets)); } catch {}
+  try { await window.storage.set('goals', JSON.stringify(goals)); } catch {}
+};
+
+// Init
+(async () => {
+  document.getElementById('content').innerHTML = '<div style="text-align:center;padding:60px 0;color:#CCC;font-size:13px">Đang tải...</div>';
+  expenses = await load('expenses', []);
+  budgets  = await load('budgets', {...DEF_BUDGETS});
+  goals    = await load('goals', []);
+  const now = new Date();
+  document.getElementById('header-title').textContent = `Chi Tiêu Tháng ${now.getMonth()+1}/${now.getFullYear()}`;
+  buildIconGrid();
+  render();
+})();
+
+function switchTab(tab, btn) {
+  currentTab = tab;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  render();
+}
+
+function render() {
+  if (currentTab==='dashboard') renderDashboard();
+  else if (currentTab==='add') renderAdd();
+  else if (currentTab==='saving') renderSaving();
+  else renderHistory();
+}
+
+// ---- DASHBOARD ----
+function renderDashboard() {
+  const now = new Date();
+  const mExp = expenses.filter(e=>{const d=new Date(e.date);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear();});
+  const totals = {}; CATS.forEach(c=>{totals[c.id]=mExp.filter(e=>e.category===c.id).reduce((s,e)=>s+e.amount,0);});
+  const totalAll = Object.values(totals).reduce((s,v)=>s+v,0);
+  const totalBudget = Object.values(budgets).reduce((a,b)=>a+b,0);
+
+  const alerts = CATS.filter(c=>totals[c.id]>budgets[c.id]).map(c=>
+    `<div class="alert-box">⚠️ ${c.label}: vượt ngân sách <b>${fmt(totals[c.id]-budgets[c.id])}</b></div>`
+  ).join('');
+
+  const progressRows = CATS.map(c=>{
+    const spent=totals[c.id],bud=budgets[c.id],over=spent>bud,pct=Math.min((spent/bud)*100,100);
+    return `<div class="progress-row">
+      <div class="pr-head"><span>${c.label}</span><span style="color:${over?'#EF4444':'#888'}">${fmt(spent)} / ${fmt(bud)}</span></div>
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%;background:${over?'#EF4444':c.color}"></div></div>
+    </div>`;
+  }).join('');
+
+  // Tháng trước
+  const prev = new Date(now.getFullYear(), now.getMonth()-1, 1);
+  const pExp = expenses.filter(e=>{const d=new Date(e.date);return d.getMonth()===prev.getMonth()&&d.getFullYear()===prev.getFullYear();});
+  const prevTotal = pExp.reduce((s,e)=>s+e.amount,0);
+  const prevBycat = {}; CATS.forEach(c=>{prevBycat[c.id]=pExp.filter(e=>e.category===c.id).reduce((s,e)=>s+e.amount,0);});
+  const pie2Labels = ['Tháng này','Tháng trước'];
+  const pie2Data = [totalAll, prevTotal];
+  const pie2Colors = ['#45B7D1','#DDA0DD'];
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div style="font-size:11px;color:#AAA;margin-bottom:4px">Tổng chi tiêu tháng này</div>
+      <div class="total-amt">${fmt(totalAll)}</div>
+      <div class="total-sub">Ngân sách: ${fmt(totalBudget)}</div>
+    </div>
+    ${alerts ? `<div style="margin:0 14px">${alerts}</div>` : ''}
+    <div class="card">
+      <div class="card-title">Tỷ lệ chi tiêu theo danh mục</div>
+      ${totalAll===0 ? '<div class="empty">Chưa có dữ liệu tháng này</div>' : '<canvas id="pie-chart"></canvas>'}
+    </div>
+    <div class="card">
+      <div class="card-title">Chi tiêu vs. Ngân sách</div>
+      <canvas id="bar-chart"></canvas>
+    </div>
+    <div class="card">
+      <div class="card-title">Chi tiết danh mục</div>
+      ${progressRows}
+    </div>
+  `;
+
+  if (totalAll > 0) {
+    if (pieChart) pieChart.destroy();
+    pieChart = new Chart(document.getElementById('pie-chart'), {
+      type:'doughnut',
+      data:{ labels:pieData.map(c=>c.label), datasets:[{data:pieData.map(c=>totals[c.id]),backgroundColor:pieData.map(c=>c.color),borderWidth:2,borderColor:'#fff'}] },
+      options:{responsive:true,plugins:{legend:{position:'bottom',labels:{font:{size:11},padding:10}}},cutout:'60%'}
+    });
+  }
+
+  if (barChart) barChart.destroy();
+  barChart = new Chart(document.getElementById('bar-chart'), {
+    type:'bar',
+    data:{
+      labels:CATS.map(c=>c.label.split(' ')[0]),
+      datasets:[
+        {label:'Chi tiêu',data:CATS.map(c=>totals[c.id]),backgroundColor:CATS.map(c=>c.color+'CC'),borderRadius:6},
+        {label:'Ngân sách',data:CATS.map(c=>budgets[c.id]),backgroundColor:'#F0F0F0',borderRadius:6}
+      ]
+    },
+    options:{responsive:true,plugins:{legend:{position:'top',labels:{font:{size:11}}}},scales:{y:{ticks:{callback:v=>(v/1000)+'k',font:{size:10}},grid:{color:'#F5F5F5'}},x:{ticks:{font:{size:10}},grid:{display:false}}}}
+  });
+}
+
+// ---- ADD ----
+function renderAdd() {
+  const today = new Date().toISOString().slice(0,10);
+  const recent = expenses.slice(0,3).map(e=>{
+    const cat=getCat(e.category);
+    return `<div class="hist-item">
+      <span class="badge" style="background:${cat.color}22;color:${cat.color}">${cat.label.split(' ')[0]}</span>
+      <div style="flex:1"><div class="hist-amt">${fmt(e.amount)}</div><div class="hist-sub">${e.note||cat.label} · ${e.date}</div></div>
+    </div>`;
+  }).join('');
+
+  const catOpts = CATS.map(c=>`<option value="${c.id}">${c.label}</option>`).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-title">Thêm chi tiêu mới</div>
+      <div style="position:relative">
+  <input class="input" id="f-amount" type="number" placeholder="💰 Số tiền (VD: 25000)" step="1000" min="0" style="padding-right:48px"/>
+  <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#AAA;pointer-events:none">VND</span>
+</div>
+      <select class="input" id="f-cat">${catOpts}</select>
+      <input class="input" id="f-note" placeholder="📝 Ghi chú (không bắt buộc)"/>
+      <input class="input" id="f-date" type="date" value="${today}"/>
+      <button class="btn-main" onclick="addExpense()">+ Thêm chi tiêu</button>
+      <div class="msg" id="add-msg"></div>
+      ${recent ? `<div class="card-title" style="margin-top:20px">Gần đây</div>${recent}` : ''}
+    </div>
+  `;
+}
+
+function addExpense() {
+  const amt = parseInt(document.getElementById('f-amount').value);
+  const cat = document.getElementById('f-cat').value;
+  const note = document.getElementById('f-note').value;
+  const date = document.getElementById('f-date').value;
+  const msgEl = document.getElementById('add-msg');
+  if(!amt||amt<=0){msgEl.className='msg err';msgEl.textContent='❌ Nhập số tiền hợp lệ!';return;}
+  expenses.unshift({id:Date.now(),amount:amt,category:cat,note,date});
+  save();
+  msgEl.className='msg ok';msgEl.textContent='✅ Đã lưu!';
+  document.getElementById('f-amount').value='';
+  document.getElementById('f-note').value='';
+  setTimeout(()=>render(),1500);
+}
+
+// ---- SAVING ----
+function renderSaving() {
+  const totalSaved = goals.reduce((s,g)=>s+g.saved,0);
+  const totalTarget = goals.reduce((s,g)=>s+g.target,0);
+  const done = goals.filter(g=>g.saved>=g.target).length;
+
+  const goalCards = goals.map(g=>{
+    const pct=Math.min((g.saved/g.target)*100,100), isDone=g.saved>=g.target;
+    return `<div class="goal-card ${isDone?'done':''}">
+      <div class="goal-head">
+        <div style="display:flex;align-items:center">
+          <span class="goal-icon">${g.icon}</span>
+          <div><div class="goal-name">${g.name}</div><div class="goal-target">Mục tiêu: ${fmt(g.target)}</div></div>
+        </div>
+        <button class="btn-del-x" onclick="delGoal(${g.id})">✕</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:6px">
+        <span style="color:#16A34A;font-weight:600">Đã tiết kiệm: ${fmt(g.saved)}</span>
+        <span style="color:#888">${pct.toFixed(0)}%</span>
+      </div>
+      <div class="progress-track" style="height:8px;margin-bottom:10px">
+        <div class="progress-fill" style="width:${pct}%;background:${isDone?'#22C55E':'#45B7D1'}"></div>
+      </div>
+      ${isDone
+        ? '<div style="text-align:center;font-size:13px;font-weight:700;color:#16A34A">🎉 Đã đạt mục tiêu!</div>'
+        : `<div class="goal-foot"><span style="font-size:12px;color:#AAA">Còn thiếu: ${fmt(g.target-g.saved)}</span>
+           <button class="btn-small" onclick="openDeposit(${g.id})">+ Nạp tiền</button></div>`
+      }
+    </div>`;
+  }).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-title" style="margin-bottom:0">🎯 Mục tiêu tiết kiệm</div>
+        <button class="btn-small" onclick="openGoalModal()">+ Thêm</button>
+      </div>
+      ${goals.length===0
+        ? `<div class="empty"><div class="e-icon">🎯</div><div>Chưa có mục tiêu nào</div><div style="font-size:12px;margin-top:4px;color:#CCC">Nhấn "+ Thêm" để tạo mục tiêu!</div></div>`
+        : goalCards
+      }
+    </div>
+    ${goals.length>0 ? `
+    <div class="card">
+      <div class="card-title">Tổng quan tiết kiệm</div>
+      <div class="summary-grid">
+        <div class="summary-item"><div class="s-icon">💰</div><div class="s-label">Tổng tiết kiệm</div><div class="s-val">${fmt(totalSaved)}</div></div>
+        <div class="summary-item"><div class="s-icon">🎯</div><div class="s-label">Tổng mục tiêu</div><div class="s-val">${fmt(totalTarget)}</div></div>
+        <div class="summary-item"><div class="s-icon">✅</div><div class="s-label">Hoàn thành</div><div class="s-val">${done}/${goals.length}</div></div>
+      </div>
+    </div>` : ''}
+  `;
+}
+
+function openGoalModal() { document.getElementById('goal-modal').style.display='flex'; }
+function openDeposit(id) {
+  const g = goals.find(g=>g.id===id);
+  depositGoalId = id;
+  document.getElementById('deposit-title').textContent = g.icon+' '+g.name;
+  document.getElementById('deposit-sub').textContent = `Đã tiết kiệm: ${fmt(g.saved)} / ${fmt(g.target)}`;
+  document.getElementById('deposit-amt').value = '';
+  document.getElementById('deposit-modal').style.display='flex';
+}
+function doDeposit() {
+  const amt = parseInt(document.getElementById('deposit-amt').value);
+  if(!amt||amt<=0) return;
+  goals = goals.map(g=>g.id===depositGoalId?{...g,saved:Math.min(g.saved+amt,g.target)}:g);
+  save(); closeModal('deposit-modal'); render();
+}
+function delGoal(id) { goals=goals.filter(g=>g.id!==id); save(); render(); }
+function addGoal() {
+  const name = document.getElementById('goal-name').value.trim();
+  const target = parseInt(document.getElementById('goal-target').value);
+  const msgEl = document.getElementById('goal-msg');
+  if(!name||!target||target<=0){msgEl.textContent='❌ Điền đầy đủ thông tin!';return;}
+  goals.push({id:Date.now(),name,target,saved:0,icon:selectedIcon,createdAt:new Date().toISOString().slice(0,10)});
+  save(); closeModal('goal-modal');
+  document.getElementById('goal-name').value='';
+  document.getElementById('goal-target').value='';
+  msgEl.textContent=''; render();
+}
+
+function buildIconGrid() {
+  document.getElementById('icon-grid').innerHTML = ICONS.map(ic=>
+    `<button class="icon-btn${ic===selectedIcon?' selected':''}" onclick="selectIcon('${ic}')">${ic}</button>`
+  ).join('');
+}
+function selectIcon(ic) {
+  selectedIcon=ic;
+  document.querySelectorAll('.icon-btn').forEach(b=>{b.classList.toggle('selected',b.textContent===ic);});
+}
+
+// ---- HISTORY ----
+function renderHistory() {
+  const items = expenses.map(e=>{
+    const cat=getCat(e.category);
+    return `<div class="hist-item">
+      <span class="badge" style="background:${cat.color}22;color:${cat.color}">${cat.label.split(' ')[0]}</span>
+      <div style="flex:1"><div class="hist-amt">${fmt(e.amount)}</div><div class="hist-sub">${e.note||cat.label} · ${e.date}</div></div>
+      <button class="btn-del" onclick="confirmDel(${e.id})">Xóa</button>
+    </div>`;
+  }).join('');
+
+  document.getElementById('content').innerHTML = `
+    <div class="card">
+      <div class="card-title">Lịch sử (${expenses.length} giao dịch)</div>
+      ${expenses.length===0 ? '<div class="empty">Chưa có giao dịch nào</div>' : items}
+    </div>
+  `;
+}
+
+function confirmDel(id) {
+  const e = expenses.find(x=>x.id===id);
+  const cat = getCat(e.category);
+  document.getElementById('confirm-msg').innerHTML = `Bạn muốn xóa khoản chi <b>${fmt(e.amount)}</b> – ${e.note||cat.label} (${e.date})?`;
+  document.getElementById('confirm-ok').onclick = ()=>{ expenses=expenses.filter(x=>x.id!==id); save(); closeModal('confirm-modal'); render(); };
+  document.getElementById('confirm-modal').style.display='flex';
+}
+
+// ---- BUDGET MODAL ----
+function openBudgetModal() {
+  document.getElementById('budget-inputs').innerHTML = CATS.map(c=>`
+    <label class="field-label">${c.label}</label>
+    <div style="position:relative">
+      <input class="input" type="number" id="bud-${c.id}" value="${budgets[c.id]}" step="1000" min="0" style="padding-right:48px"/>
+      <span style="position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:#AAA;pointer-events:none">VND</span>
+    </div>
+  `).join('');
+  document.getElementById('budget-modal').style.display='flex';
+}
+function saveBudgets() {
+  CATS.forEach(c=>{ budgets[c.id]=parseInt(document.getElementById('bud-'+c.id).value)||0; });
+  save(); closeModal('budget-modal'); render();
+}
+
+function closeModal(id) { document.getElementById(id).style.display='none'; }
+</script>
+</body>
+</html>
